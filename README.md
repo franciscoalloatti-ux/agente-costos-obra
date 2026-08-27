@@ -1,5 +1,7 @@
 # Analista de Estructura de Costos y Eficiencia de Obra
 
+> **Demo en vivo:** https://ephemeral-truffle-f54b69.netlify.app/
+>
 > Agente (contrato de prompt) que reajusta el presupuesto de una obra por índice CAC, arma
 > el Pareto de costos y señala dónde investigar eficiencias — sin inventar datos.
 > Caso real: **Casona Los Arcos III — Manantiales** (Córdoba).
@@ -66,6 +68,25 @@ Corrida 1 **ejecutada con datos reales** (reajuste nov-2025 → jul-2026, índic
 - La priorización de eficiencia **no cuantifica el ahorro** (a propósito): lo pide, no lo
   inventa.
 
+## Las tres corridas (resumen comparativo)
+
+| Corrida | Mes objetivo | Método | Total actualizado | $/m² vend. | Variación |
+|---|---|---|--:|--:|--:|
+| **1** (`corrida_1.md`) | julio 2026 | por componente | $4.157,9 M | $1.062.983 | +20,3% |
+| **2** (`corrida_2.md`) | marzo 2026 | por componente | $3.707,9 M | $947.920 | +7,2% |
+| **3** (`corrida_3.md`) | julio 2026 | **general** | $4.096,6 M | $1.047.307 | +18,5% |
+
+Lo que muestran, comparadas:
+- **1 vs 2** (mismo método, distinto mes): la **estructura del Pareto no cambia** (Estructura
+  ~29,7%, mismos drivers); lo que cambia es el **nivel** por inflación. La salida es
+  comparable entre corridas — que es lo que se buscaba.
+- **1 vs 3** (mismo mes, distinto método): el método **general subestima $61,3 M (~1,5%)**
+  frente al reajuste por componente, porque no captura que la **mano de obra subió +26%** vs
+  materiales +15%. Argumento concreto de por qué separar componentes importa.
+
+> Las corridas se ejecutaron con el contrato que ya incluye la Iteración 1 (reconciliación).
+> La Iteración 2 (origen del dato) se detectó observándolas.
+
 ### Extensiones pensadas (fase 2, con su límite honesto)
 - **Traer el índice CAC automático:** SÍ es posible cuando el agente corre con herramienta
   de búsqueda web: la Cámara publica el **Indicador CAMARCO** oficial cada mes
@@ -99,17 +120,23 @@ Corrida 1 **ejecutada con datos reales** (reajuste nov-2025 → jul-2026, índic
   plata) *aunque el cálculo funcione*. El contrato debe obligar a chequear la consistencia
   del **input**, no solo a computar.
 
-### Iteración 2 — [A COMPLETAR con la Corrida 3]
+### Iteración 2 — distinguir dato computado de estimación global (pieza: FORMATO) ✅
 
-- **Pista / hipótesis de falla (para verificar al correr):** varias instalaciones entran al
-  presupuesto como **montos redondos** (Eléctrica $210 M, Sanitaria $179 M, Gas $90 M,
-  Calefacción $80 M) — son **estimaciones globales**, no cómputo fino, pero el contrato las
-  trata con la misma confianza que un rubro computado.
-- **Pieza candidata a modificar (una sola):** FORMATO — agregar por rubro un campo
-  `origen_dato: computado | estimacion_global`, y que el Pareto/eficiencia marquen las
-  estimaciones para no decidir sobre ellas como si fueran precisas.
-- **Antes / cambio / después:** *(completar con la salida real de tu corrida)*.
-- **Qué aprendí:** *(completar)*.
+- **Problema observado:** en las corridas, las instalaciones entran con **montos redondos**
+  (Eléctrica $210 M, Sanitaria $179 M, Gas $90 M, Calefacción $80 M) — son estimaciones
+  globales, no cómputo fino — pero aparecen en el Pareto con la misma jerarquía y confianza
+  que un rubro computado. Inst. Eléctrica queda **#4**, por encima de rubros computados.
+- **Evidencia textual:** `INSTALACION ELECTRICA base=210.000.000 (redondo) → #4 del Pareto`,
+  indistinguible de Estructura ($1.028 M, computada rubro por rubro).
+- **Pieza modificada (una sola, distinta de la Iteración 1):** FORMATO. Se agregó al esquema
+  de salida un campo por rubro `"origen_dato": "computado | estimacion_global"` y la regla:
+  *"marcá como [estimación global] los rubros con monto redondo/global y bajales la
+  confianza; no bases una decisión en ellos sin pedir cómputo o cotización."*
+- **Antes:** todos los rubros con la misma confianza aparente.
+- **Después:** las 4 instalaciones quedan etiquetadas [estimación global]; se agrega la
+  acción "pedir cómputo/cotización de instalaciones antes de decidir sobre esos montos".
+- **Qué aprendí:** la confianza no es uniforme entre rubros. El formato tiene que **exponer
+  el origen del dato** para no tratar una estimación gruesa como si fuera un cómputo fino.
 
 ## Qué aprendí
 
@@ -130,7 +157,7 @@ Corrida 1 **ejecutada con datos reales** (reajuste nov-2025 → jul-2026, índic
 |---|---|
 | `system_prompt.md` | El contrato (identidad estable + reglas + formato). |
 | `user_prompt.md` | El pedido puntual con los datos reales del Casona (Corrida 1). |
-| `corrida_1.md` / `corrida_2.md` / `corrida_3.md` | Las tres salidas reales *(a generar)*. |
+| `corrida_1.md` / `corrida_2.md` / `corrida_3.md` | Las tres salidas del agente (jul componente · mar componente · jul general). |
 | `plataforma.html` | Vista web del agente sobre los datos reales. |
 | `COMO_CORRER_E_ITERAR.md` | Instructivo para correr las corridas e iterar. |
 | `README.md` | Este archivo. |

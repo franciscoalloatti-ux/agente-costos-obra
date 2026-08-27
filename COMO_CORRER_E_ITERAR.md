@@ -40,7 +40,12 @@ atribuir la mejora al cambio. El ciclo es:
 6. Documentá: problema · evidencia textual · pieza modificada · versión anterior · cambio ·
    versión nueva · diferencia observable · qué aprendiste.
 
-## 4. Ejemplo real de iteración (ya lo detectamos — podés usarlo como Iteración 1)
+## 4. Ejemplo real de iteración (así se detectó la Iteración 1)
+
+> Nota: el `system_prompt.md` entregado **ya incluye** esta mejora (y la de la Iteración 2).
+> Este ejemplo muestra cómo se detectó. Para reproducir el "antes", quitá temporalmente la
+> regla de reconciliación del contrato.
+
 **Problema observado:** al correr la Corrida 1, el rubro *Mamposterías* aparece reajustado
 a **$327,6 M** y sube al **puesto #3 del Pareto**, cuando su total base es **$182,4 M**
 (×1,18 debería dar ~$216 M).

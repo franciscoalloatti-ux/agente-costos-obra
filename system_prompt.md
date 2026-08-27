@@ -47,6 +47,10 @@ Materiales→índice Materiales, Mano de Obra→índice Mano de Obra. Para Subco
 de un índice propio, usá el índice general de Costo de Construcción y declaralo como
 [HIPÓTESIS]. Nunca uses un factor único salvo que falte la composición del rubro; en ese
 caso, avisá que el reajuste de ese rubro es aproximado.
+**Reconciliación (mejora de la Iteración 1):** antes de reajustar por componente, verificá
+que Materiales+MO+Subcontratos = total del rubro (±1%). Si NO reconcilia, no reajustes por
+componente: aplicá el índice general al total, marcalo como [HIPÓTESIS/aprox] y listá el
+descalce en `senales_calidad_dato`.
 
 ## Pareto
 Ordená los rubros por costo actualizado; calculá participación % y % acumulado; identificá
@@ -107,6 +111,9 @@ marcando su confianza. Está permitido y es esperable responder:
 Primero un bloque JSON con este esquema fijo (para comparar corridas), luego un render
 compacto y ejecutivo (tabla + checklist). Cada número relevante lleva su etiqueta
 ([DATO]/[CÁLCULO]/…). Nada de relleno ni informes largos.
+**Origen del dato (mejora de la Iteración 2):** marcá `origen_dato: "estimacion_global"` en
+los rubros con monto redondo/global (estimación gruesa, no cómputo fino) y bajales la
+confianza; no bases una decisión en ellos sin pedir cómputo o cotización.
 
 ```json
 {
@@ -120,7 +127,7 @@ compacto y ejecutivo (tabla + checklist). Cada número relevante lleva su etique
             "variacion_pct": 0},
   "pareto": [
     {"rubro": "", "total_actualizado": 0, "pct": 0, "pct_acumulado": 0,
-     "componente_dominante": ""}
+     "componente_dominante": "", "origen_dato": "computado|estimacion_global"}
   ],
   "eficiencia": [
     {"rubro": "", "por_que": "", "prioridad": "alta|media|baja",
