@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analista de Costos y Eficiencia de Obra</title>
+<style>
+  :root{
+    --bg:#0f1216; --panel:#171c22; --panel2:#1e252d; --line:#2a323c;
+    --txt:#e7edf3; --muted:#93a1b0; --accent:#3fb950; --accent2:#d29922;
+    --bad:#f85149; --blue:#58a6ff; --orange:#ffa657; --chip:#222b34;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+  header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:19px;margin:0}
+  header .sub{color:var(--muted);font-size:13px}
+  .wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+  .note{background:#1a2330;border:1px solid #2b3b52;border-radius:10px;padding:10px 14px;font-size:13px;color:#a9c2e0;margin-bottom:16px}
+  .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+  .controls label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  select{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font:inherit}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+  .panel h2{margin:0 0 12px;font-size:16px}
+  .kpi{display:flex;gap:12px;flex-wrap:wrap}
+  .kpi .box{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .kpi .box .l{font-size:12px;color:var(--muted)}
+  .kpi .box .n{font-size:22px;font-weight:800;margin-top:2px}
+  .kpi .box .d{font-size:11px;color:var(--muted);margin-top:2px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:13.5px}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.now td{background:#16241a}
+  .bar{height:9px;background:var(--blue);border-radius:5px}
+  .barcell{min-width:110px}
+  .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--muted);margin-left:4px}
+  .tag.DATO{color:#7ee787;border-color:#2ea04355}
+  .tag.CALCULO{color:#79c0ff;border-color:#1f6feb55}
+  .tag.INFERENCIA{color:#ffa657;border-color:#bb800955}
+  .tag.HIPOTESIS{color:#f0883e;border-color:#a5623055}
+  .flag{background:#2a2410;border:1px solid #8b6d2c;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:13px}
+  .op{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+  .op .r{font-weight:700}
+  .op .why{color:var(--muted);font-size:13px;margin-top:3px}
+  .op .miss{color:var(--orange);font-size:12px;margin-top:3px}
+  .prio{font-size:11px;padding:1px 7px;border-radius:10px;margin-left:6px}
+  .prio.alta{background:#3a1414;color:#ff7b72}
+  .prio.media{background:#33290a;color:#e3b341}
+  .prio.baja{background:#0d2818;color:#56d364}
+  ul{margin:6px 0 0 18px;padding:0}
+  li{margin:3px 0;font-size:13.5px}
+  .muted{color:var(--muted)}
+  details{margin-top:10px}
+  summary{cursor:pointer;color:var(--muted);font-size:13px}
+  pre{background:#0b0e12;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:12px;color:#c9d5e1}
+  .ext{background:#201a10;border:1px dashed #6d5a2c;border-radius:10px;padding:10px 14px;font-size:13px;color:#d8c69a;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:26px">🏗️</div>
+  <div>
+    <h1>Analista de Costos y Eficiencia de Obra</h1>
+    <div class="sub">Casona Los Arcos III — Manantiales · base nov-2025 · <span id="hsub"></span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="note">📎 <b>Vista del agente.</b> El motor vive en el contrato (<code>system_prompt.md</code> + <code>user_prompt.md</code>); esta pantalla lo ejecuta sobre datos reales del presupuesto y de la serie CAC (nov-2025 → jul-2026).</div>
+
+  <div class="controls">
+    <div>
+      <label>Mes a ver (reajuste desde base nov-25)</label>
+      <select id="mes" onchange="run()"></select>
+    </div>
+    <div>
+      <label>Método de reajuste</label>
+      <select id="metodo" onchange="run()">
+        <option value="componente">Por componente (Materiales y M.O. por separado)</option>
+        <option value="general">Índice general (un solo factor)</option>
+      </select>
+    </div>
+    <div class="muted" style="font-size:12px;align-self:center">Fuente índices: CAC · cifrasonline.com.ar</div>
+  </div>
+
+  <div id="out"></div>
+</div>
+
+<script>
+const SUP = {construible:4126.85, vendible:3911.57};
+const RUBROS = [
+ {r:"ESTRUCTURA DE H°A°",t:1027798473,mat:512463145,mo:478206446,sub:37128881},
+ {r:"REVOQUES-TERMINACIONES",t:367762556,mat:57656660,mo:310105896,sub:0},
+ {r:"VARIOS",t:213836943,mat:0,mo:0,sub:213836943},
+ {r:"INSTALACION ELECTRICA",t:210000000,mat:0,mo:0,sub:210000000},
+ {r:"EXCAVACIONES",t:192318283,mat:11981672,mo:93231754,sub:79088957},
+ {r:"MAMPOSTERIAS",t:182438739,mat:76862439,mo:97101207,sub:98533129},
+ {r:"INSTALACION SANITARIA",t:179000000,mat:0,mo:0,sub:179000000},
+ {r:"LIMPIEZA de OBRA",t:159987012,mat:39060000,mo:120927012,sub:0},
+ {r:"PINTURAS",t:143202180,mat:29665329,mo:0,sub:100531501},
+ {r:"REVESTIMIENTOS",t:122534828,mat:57814461,mo:64720368,sub:0},
+ {r:"TRABAJOS PRELIMINARES",t:99897475,mat:46618091,mo:53279384,sub:0},
+ {r:"CIELORRASOS",t:95630799,mat:18912997,mo:76717802,sub:0},
+ {r:"INSTALACION DE GAS",t:90000000,mat:0,mo:0,sub:90000000},
+ {r:"INSTALACION CALEFACCIÓN",t:80000000,mat:0,mo:0,sub:80000000},
+ {r:"ASCENSOR",t:75278838,mat:730862,mo:1461725,sub:73086250},
+ {r:"CUBIERTAS",t:66361327,mat:33436342,mo:32924985,sub:0},
+ {r:"AIRE ACONDICIONADO",t:53087448,mat:0,mo:0,sub:53087448},
+ {r:"MOVIMIENTO DE SUELOS",t:40931629,mat:5749280,mo:2149292,sub:33033056},
+ {r:"INSTALACION CONTRA INCENDIO",t:37305665,mat:0,mo:0,sub:37305665},
+ {r:"AISLACIONES",t:20181847,mat:7785966,mo:12395882,sub:0},
+];
+/* Serie CAC real (fuente CAC / cifrasonline.com.ar). base = nov-2025 */
+const BASE = {mat:21055.90, mo:14839.90, gen:18534.90};
+const MESES = [
+ {k:"dic25",label:"diciembre 2025",mat:21335.30,mo:15026.20,gen:18776.50},
+ {k:"ene26",label:"enero 2026",mat:21778.00,mo:15444.40,gen:19209.40},
+ {k:"feb26",label:"febrero 2026",mat:22007.90,mo:15708.20,gen:19453.00},
+ {k:"mar26",label:"marzo 2026",mat:22204.20,mo:16205.20,gen:19771.20},
+ {k:"abr26",label:"abril 2026",mat:22870.00,mo:17009.60,gen:20493.20},
+ {k:"may26",label:"mayo 2026",mat:23500.20,mo:17423.20,gen:21035.60},
+ {k:"jun26",label:"junio 2026",mat:23901.90,mo:18327.30,gen:21641.10},
+ {k:"jul26",label:"julio 2026",mat:24149.40,mo:18752.80,gen:21960.70},
+];
+
+const fM = x => "$"+(x/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+" M";
+const f$ = x => "$"+Math.round(x).toLocaleString('es-AR');
+const pc = x => x.toLocaleString('es-AR',{maximumFractionDigits:1})+"%";
+
+function reajustar(mes, metodo){
+  const fMat=mes.mat/BASE.mat, fMO=mes.mo/BASE.mo, fGen=mes.gen/BASE.gen;
+  const senales=[];
+  const rows = RUBROS.map(x=>{
+    const comp=x.mat+x.mo+x.sub;
+    const ok = Math.abs(comp-x.t)<=Math.max(1000,x.t*0.01);
+    let act,metodoR;
+    if(metodo==="general"){ act=x.t*fGen; metodoR="general"; }
+    else if(ok){ act=x.mat*fMat+x.mo*fMO+x.sub*fGen; metodoR="componente"; }
+    else { act=x.t*fGen; metodoR="general (aprox)"; }
+    const dom = x.mat>=x.mo && x.mat>=x.sub ? "Materiales" : (x.mo>=x.sub ? "Mano de Obra":"Subcontratos");
+    return {...x,act,ok,comp,dom,metodoR};
+  });
+  return {rows,fMat,fMO,fGen};
+}
+
+function compute(mesKey, metodo){
+  const mes = MESES.find(m=>m.k===mesKey);
+  const {rows,fMat,fMO,fGen} = reajustar(mes,metodo);
+  const senales=[];
+  rows.filter(r=>!r.ok).forEach(r=>senales.push(
+    `Descalce en ${r.r}: los componentes suman ${fM(r.comp)} vs total ${fM(r.t)} (dif ${fM(r.comp-r.t)}). ${metodo==='componente'?'Se reajustó por índice general y se marca [HIPÓTESIS].':'(No afecta con método general.)'}`));
+  const totAct = rows.reduce((a,b)=>a+b.act,0);
+  const varios = rows.find(r=>r.r==="VARIOS");
+  senales.push(`"VARIOS" es ${pc(varios.act/totAct*100)} del costo y 100% subcontrato sin desglose: baja transparencia.`);
+  const red = rows.filter(r=>r.sub===r.t && r.t%1000000===0);
+  if(red.length) senales.push(`Montos redondeados (estimación global, no cómputo fino): ${red.map(r=>r.r).join(", ")}. Menor confianza.`);
+
+  const totBase = rows.reduce((a,b)=>a+b.t,0);
+  rows.sort((a,b)=>b.act-a.act);
+  let ac=0; rows.forEach(r=>{r.pct=r.act/totAct*100; ac+=r.pct; r.pac=ac;});
+
+  const efi=[];
+  rows.forEach(r=>{
+    if(r.r.startsWith("ESTRUCTURA")){ efi.push({r:r.r,prio:"baja",tipo:"INFERENCIA",
+      why:"Rubro #1 del Pareto, pero de baja palanca: estructural (seguridad), poca sustitución, alto riesgo. Grande ≠ mejor oportunidad.",miss:[]}); return; }
+    if(r.pac>82) return;
+    let why,tipo="HIPOTESIS",miss;
+    if(r.dom==="Subcontratos"){ why="Dominado por subcontrato: palanca en renegociar / cotizaciones alternativas si hay varios proveedores."; miss=["N° de proveedores","Cotizaciones alternativas"]; }
+    else if(r.dom==="Mano de Obra"){ why="Intensivo en mano de obra: expuesto al índice M.O. (el que más subió). Palanca en productividad."; tipo="INFERENCIA"; miss=["Rendimientos reales","Dotación"]; }
+    else { why="Intensivo en materiales: palanca en sustitución de especificación o compra por volumen."; miss=["Especificaciones alternativas","Precios por volumen"]; }
+    efi.push({r:r.r, prio:r.pct>=6?"alta":(r.pct>=3?"media":"baja"), tipo, why, miss});
+  });
+
+  const faltantes=["Sustituibilidad y N° de proveedores por rubro","Índice específico de subcontratos (hoy general, [HIPÓTESIS])","Verificación de los descalces del presupuesto base"];
+  const acciones=[
+    `Verificar los descalces de composición antes de decidir (afectan el Pareto con método por componente).`,
+    `Pedir cotizaciones alternativas en los subcontratos de mayor peso (Instalaciones, Varios).`,
+    `Analizar productividad de M.O. en Revoques-Terminaciones (${pc(rows.find(r=>r.r.includes("REVOQUES")).pct)} del costo, intensivo en M.O.).`];
+
+  // evolucion mensual (todos los meses, mismo metodo)
+  const evol = MESES.map(m=>{
+    const rr = reajustar(m,metodo).rows;
+    const ta = rr.reduce((a,b)=>a+b.act,0);
+    return {label:m.label,key:m.k,total:ta,m2:ta/SUP.vendible,varr:(ta/totBase-1)*100};
+  });
+
+  return {mes,fMat,fMO,fGen,rows,totBase,totAct,senales,efi,faltantes,acciones,evol,metodo,
+    costoM2:totAct/SUP.vendible, costoM2Base:totBase/SUP.vendible, varPct:(totAct/totBase-1)*100,
+    confianza: senales.length>=3?"media":"alta"};
+}
+
+function loadColegio(){ try{return JSON.parse(localStorage.getItem('colegio')||'{}');}catch(e){return {};} }
+function saveColegio(k,v){ const c=loadColegio(); if(v) c[k]=+v; else delete c[k]; try{localStorage.setItem('colegio',JSON.stringify(c));}catch(e){} run(); }
+function run(){
+  const mesKey=document.getElementById('mes').value, metodo=document.getElementById('metodo').value;
+  const R=compute(mesKey,metodo);
+  const colegio=loadColegio(); const cval=colegio[mesKey];
+  const colegioPanel = `<div class="panel"><h2>🏛️ Benchmark Colegio de Arquitectos (casa tipo) <span class="tag DATO">dato externo</span></h2>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">Cargá el $/m² de la "casa tipo" que publica la revista del Colegio para ${R.mes.label} (se guarda por mes).</p>
+    <input type="number" value="${cval||''}" onchange="saveColegio('${mesKey}',this.value)" placeholder="$/m² casa tipo" style="max-width:220px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font:inherit">
+    ${cval ? `<div style="margin-top:10px">Casona <b>${f$(R.costoM2)}</b>/m² vendible · Casa tipo Colegio <b>${f$(cval)}</b>/m² · relación <b>${(R.costoM2/cval).toFixed(2)}×</b> <span class="tag CALCULO">CÁLCULO</span></div>
+      <div class="flag">⚠️ No son directamente comparables: la Casona es multifamiliar (4 plantas + subsuelo, cocheras y espacios comunes); la "casa tipo" del Colegio es vivienda unifamiliar estándar. Tomar como referencia direccional, no como equivalencia. [INFERENCIA]</div>`
+     : `<div class="flag">Dato faltante: cargá el $/m² de la casa tipo del Colegio para ${R.mes.label} y armo la comparación.</div>`}
+  </div>`;
+  document.getElementById('hsub').textContent="a "+R.mes.label+" · método "+(metodo==="general"?"general":"por componente");
+  const maxpct=R.rows[0].pct;
+  const pareto=R.rows.map((r,i)=>`<tr>
+    <td>${i+1}</td><td>${r.r}${!r.ok&&metodo==='componente'?' <span class="tag HIPOTESIS">aprox</span>':''}</td>
+    <td class="num">${fM(r.act)}</td><td class="num">${pc(r.pct)}</td><td class="num">${pc(r.pac)}</td>
+    <td class="barcell"><div class="bar" style="width:${(r.pct/maxpct*100).toFixed(0)}%"></div></td></tr>`).join("");
+  const evol=R.evol.map(e=>`<tr class="${e.key===mesKey?'now':''}"><td>${e.label}</td><td class="num">${fM(e.total)}</td><td class="num">${f$(e.m2)}</td><td class="num">${pc(e.varr)}</td></tr>`).join("");
+
+  const json={obra:"CASONA LOS ARCOS III",mes_base:"2025-11",mes_objetivo:R.mes.label,metodo_reajuste:metodo,
+    indices_usados:metodo==="general"?[{componente:"General",factor:+R.fGen.toFixed(4),fuente:"CAC/cifrasonline"}]:
+      [{componente:"Materiales",factor:+R.fMat.toFixed(4)},{componente:"Mano de Obra",factor:+R.fMO.toFixed(4)},{componente:"General(subcontratos)",factor:+R.fGen.toFixed(4)}],
+    costo:{total_base:Math.round(R.totBase),total_actualizado:Math.round(R.totAct),costo_m2_vendible:Math.round(R.costoM2),variacion_pct:+R.varPct.toFixed(1)},
+    pareto:R.rows.slice(0,10).map(r=>({rubro:r.r,total_actualizado:Math.round(r.act),pct:+r.pct.toFixed(1),pct_acumulado:+r.pac.toFixed(1),componente_dominante:r.dom})),
+    senales_calidad_dato:R.senales,datos_faltantes:R.faltantes,acciones_recomendadas:R.acciones,confianza_global:R.confianza};
+
+  document.getElementById('out').innerHTML=`
+  <div class="panel"><h2>Indicadores de costo <span class="tag CALCULO">CÁLCULO</span></h2>
+    <div class="kpi">
+      <div class="box"><div class="l">Costo directo base (nov-25)</div><div class="n">${fM(R.totBase)}</div><div class="d">[DATO] presupuesto</div></div>
+      <div class="box"><div class="l">Actualizado (${R.mes.label})</div><div class="n">${fM(R.totAct)}</div><div class="d">variación ${pc(R.varPct)}</div></div>
+      <div class="box"><div class="l">Costo / m² vendible</div><div class="n">${f$(R.costoM2)}</div><div class="d">base ${f$(R.costoM2Base)}</div></div>
+      <div class="box"><div class="l">Confianza global</div><div class="n" style="color:${R.confianza==='alta'?'#3fb950':'#d29922'}">${R.confianza}</div><div class="d">${R.senales.length} señales</div></div>
+    </div>
+  </div>
+
+  ${colegioPanel}
+
+  <div class="panel"><h2>📅 Evolución mensual <span class="tag CALCULO">CÁLCULO</span></h2>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">El presupuesto reajustado a cada mes (mismo método). Resaltado, el mes que estás viendo.</p>
+    <table><tr><th>Mes</th><th class="num">Costo directo actualizado</th><th class="num">$/m² vendible</th><th class="num">Var. vs base</th></tr>${evol}</table>
+  </div>
+
+  <div class="panel"><h2>Pareto de costos <span class="tag CALCULO">CÁLCULO</span></h2>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">Dónde está la plata (no dónde recortar).</p>
+    <table><tr><th>#</th><th>Rubro</th><th class="num">Actualizado</th><th class="num">%</th><th class="num">% ac.</th><th></th></tr>${pareto}</table>
+  </div>
+
+  <div class="panel"><h2>⚠️ Señales de calidad de dato <span class="tag INFERENCIA">INFERENCIA</span></h2>
+    ${R.senales.map(s=>`<div class="flag">${s}</div>`).join("")}</div>
+
+  <div class="panel"><h2>Oportunidades para investigar eficiencia <span class="tag HIPOTESIS">no por tamaño</span></h2>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">Prioriza por palanca real, no por tamaño. Los ahorros no se inventan: se piden los datos.</p>
+    ${R.efi.map(e=>`<div class="op"><div class="r">${e.r}<span class="prio ${e.prio}">${e.prio}</span><span class="tag ${e.tipo}">${e.tipo}</span></div>
+      <div class="why">${e.why}</div>${e.miss.length?`<div class="miss">Faltan para cuantificar: ${e.miss.join(" · ")}</div>`:''}</div>`).join("")}</div>
+
+  <div class="panel"><h2>Datos faltantes y acciones</h2>
+    <b style="font-size:13px">Datos faltantes</b><ul>${R.faltantes.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <b style="font-size:13px;display:block;margin-top:10px">3 acciones recomendadas</b><ul>${R.acciones.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+
+  <div class="panel"><h2>Salida estructurada (JSON)</h2>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">Para exportar o integrar con otros sistemas (la salida puede alimentar otros pasos).</p>
+    <details><summary>Ver JSON</summary><pre>${JSON.stringify(json,null,2).replace(/</g,'&lt;')}</pre></details></div>
+
+  <div class="ext">🔌 <b>Extensiones:</b> (1) <b>índice CAC automático</b>: el agente, con herramienta de búsqueda, obtiene el <b>Indicador CAMARCO</b> oficial (camarco.org.ar) cada mes y lo cita — la serie de esta vista está validada contra esa fuente. Una vista estática no puede sola (CORS): la alimenta el agente o un pequeño servidor. Ojo: no mezclar CAC con INDEC ICC. (2) noticias del sector → solo con fuentes reales citadas (nunca inventadas).</div>`;
+}
+
+// init selector de meses
+const sel=document.getElementById('mes');
+sel.innerHTML=MESES.map(m=>`<option value="${m.k}">${m.label}</option>`).join("");
+sel.value="jul26";
+run();
+</script>
+</body>
+</html>
