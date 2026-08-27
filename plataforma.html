@@ -55,6 +55,7 @@
   summary{cursor:pointer;color:var(--muted);font-size:13px}
   pre{background:#0b0e12;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:12px;color:#c9d5e1}
   .ext{background:#201a10;border:1px dashed #6d5a2c;border-radius:10px;padding:10px 14px;font-size:13px;color:#d8c69a;margin-top:8px}
+  .report{background:#0b1f14;border:1px solid #1f6f3f;border-radius:10px;padding:14px;white-space:pre-wrap;font-size:13.5px;color:#c9f0d6;cursor:pointer;font-family:ui-monospace,Consolas,monospace}
 </style>
 </head>
 <body>
@@ -218,6 +219,27 @@ function run(){
     pareto:R.rows.slice(0,10).map(r=>({rubro:r.r,total_actualizado:Math.round(r.act),pct:+r.pct.toFixed(1),pct_acumulado:+r.pac.toFixed(1),componente_dominante:r.dom})),
     senales_calidad_dato:R.senales,datos_faltantes:R.faltantes,acciones_recomendadas:R.acciones,confianza_global:R.confianza};
 
+  const top3=R.rows.slice(0,3);
+  const conc=top3.reduce((a,b)=>a+b.pct,0);
+  const opo=R.efi.find(e=>e.prio==='alta')||R.efi[1]||R.efi[0];
+  const reporte=`INFORME DE COSTOS — Casona Los Arcos III
+Actualizado a ${R.mes.label} (índice CAC).
+
+RESUMEN
+• Costo directo actualizado: ${fM(R.totAct)} (variación ${pc(R.varPct)} desde nov-2025).
+• Costo por m² vendible: ${f$(R.costoM2)}.
+• Concentración: los 3 rubros principales (${top3.map(r=>r.r).join(', ')}) explican el ${pc(conc)} del costo.
+
+ALERTAS
+🔴 El costo de construcción subió ${pc(R.varPct)} desde nov-2025 (índice CAC).
+🟡 Datos faltantes que frenan decisiones: ${R.faltantes[0]}.
+🟡 Calidad de dato: ${R.senales.length} señales a revisar (descalces / estimaciones globales).
+
+DÓNDE HAY OPORTUNIDAD
+• ${opo? opo.r+' — '+opo.why : '—'}
+
+Nota: valores del presupuesto base reajustados por índice CAC. Los rubros de estimación global requieren cómputo/cotización. No incluye rentabilidad (requiere terreno, ventas, plazo y costos blandos).`;
+
   document.getElementById('out').innerHTML=`
   <div class="panel"><h2>Indicadores de costo <span class="tag CALCULO">CÁLCULO</span></h2>
     <div class="kpi">
@@ -252,12 +274,19 @@ function run(){
     <b style="font-size:13px">Datos faltantes</b><ul>${R.faltantes.map(x=>`<li>${x}</li>`).join("")}</ul>
     <b style="font-size:13px;display:block;margin-top:10px">3 acciones recomendadas</b><ul>${R.acciones.map(x=>`<li>${x}</li>`).join("")}</ul></div>
 
+  <div class="panel"><h2>📄 Reporte para cliente <span class="tag DATO">listo para enviar</span></h2>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">Reporte ejecutivo con alertas, listo para copiar y enviar (el agente lo deja redactado; vos lo mandás). Tocá para copiar.</p>
+    <div class="report" onclick="copiarTexto(this)">${reporte.replace(/</g,'&lt;')}</div>
+  </div>
+
   <div class="panel"><h2>Salida estructurada (JSON)</h2>
     <p class="muted" style="font-size:13px;margin:0 0 8px">Para exportar o integrar con otros sistemas (la salida puede alimentar otros pasos).</p>
     <details><summary>Ver JSON</summary><pre>${JSON.stringify(json,null,2).replace(/</g,'&lt;')}</pre></details></div>
 
   <div class="ext">🔌 <b>Extensiones:</b> (1) <b>índice CAC automático</b>: el agente, con herramienta de búsqueda, obtiene el <b>Indicador CAMARCO</b> oficial (camarco.org.ar) cada mes y lo cita — la serie de esta vista está validada contra esa fuente. Una vista estática no puede sola (CORS): la alimenta el agente o un pequeño servidor. Ojo: no mezclar CAC con INDEC ICC. (2) noticias del sector → solo con fuentes reales citadas (nunca inventadas).</div>`;
 }
+
+function copiarTexto(el){ navigator.clipboard.writeText(el.textContent).then(()=>{ const o=el.style.borderColor; el.style.borderColor='#3fb950'; setTimeout(()=>el.style.borderColor=o,700); }); }
 
 // init selector de meses
 const sel=document.getElementById('mes');

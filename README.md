@@ -87,18 +87,21 @@ Lo que muestran, comparadas:
 > Las corridas se ejecutaron con el contrato que ya incluye la Iteración 1 (reconciliación).
 > La Iteración 2 (origen del dato) se detectó observándolas.
 
-### Extensiones pensadas (fase 2, con su límite honesto)
-- **Traer el índice CAC automático:** SÍ es posible cuando el agente corre con herramienta
-  de búsqueda web: la Cámara publica el **Indicador CAMARCO** oficial cada mes
-  (camarco.org.ar) y hay agregadores en texto (ikiwi.net.ar, metroobra). El agente lo
-  obtiene y lo cita (fuente + fecha) — de hecho verificamos así los valores de la serie.
-  Límites honestos: (a) una página HTML estática no puede por CORS (lo hace el agente o un
-  pequeño servidor); (b) hay que usar SIEMPRE el mismo índice que la base del presupuesto y
-  **no mezclar CAC/CAMARCO con INDEC ICC** (dan % distintos).
-- **Resumen de noticias del sector** (incl. la revista del Colegio): solo es honesto con
-  **fuentes reales citadas**. Sin una herramienta de búsqueda que cite, el agente
-  inventaría — que es justo lo que este contrato prohíbe. Queda como módulo opcional que
-  requiere fuentes provistas.
+### Roadmap / próximos pasos (con su límite honesto)
+- **Índice CAC automático cada mes:** el agente, con búsqueda web, obtiene el **Indicador
+  CAMARCO** oficial (camarco.org.ar) y lo cita — así verificamos la serie. Para que corra
+  **solo cada mes** hace falta un agente programado; una página estática no puede por CORS.
+  Regla: no mezclar CAC/CAMARCO con INDEC ICC (dan % distintos).
+- **Resumen diario de contexto de mercado (Córdoba):** el agente junta y resume noticias de
+  fuentes confiables (CEDUC, La Voz, InfoNegocios, Proyectar Córdoba), **citando**. Solo es
+  honesto con fuentes reales; si no hay nada, dice "sin novedades". Para que sea diario y
+  solo, necesita un runner programado.
+- **Reportes por email con alertas:** el agente ya redacta el reporte y detecta lo que
+  falta; **enviarlo solo** = agente programado + integración de email (no envía por su
+  cuenta).
+- **Análisis financiero (VAN/TIR):** solo con datos reales (terreno, m², precio, plazo,
+  tasa); nunca inventa variables faltantes.
+- **Integración con el Excel maestro de presupuestos** para no cargar rubros a mano.
 
 ## Las dos iteraciones
 
